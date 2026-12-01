@@ -38,7 +38,6 @@ CRUD/
 ├── Makefile
 ├── README.md
 ├── server.c
-└── server.h
 ```
 
 ## Requirements
