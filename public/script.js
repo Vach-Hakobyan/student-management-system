@@ -2,6 +2,7 @@
 const form = document.getElementById("studentForm");
 const studentsList = document.getElementById("studentsList");
 
+// GET - Load all students
 async function loadStudents() {
     try {
         const response = await fetch("/api/students");
@@ -37,41 +38,52 @@ async function loadStudents() {
             li.append(info, editButton, deleteButton);
             studentsList.appendChild(li);
         });
+
     } catch (error) {
-        console.error(error);
+        console.error("GET Error:", error);
         alert("Could not load students");
     }
 }
 
+// POST - Add new student
 form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const id = document.getElementById("studentId").value;
+    const id = Number(document.getElementById("studentId").value);
     const name = document.getElementById("studentName").value.trim();
 
-    if (!name) {
-        alert("Enter student name");
+    if (!Number.isInteger(id) || !name) {
+        alert("Enter valid student ID and name");
         return;
     }
 
-    const response = await fetch("/api/students", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: new URLSearchParams({ id, name })
-    });
+    try {
+        const response = await fetch("/api/students", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id, name })
+        });
 
-    if (response.ok) {
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not add student");
+        }
+
         form.reset();
         await loadStudents();
+
         alert("Student added!");
-    } else {
-        const error = await response.json();
-        alert(error.error || "Could not add student");
+
+    } catch (error) {
+        console.error("POST Error:", error);
+        alert(error.message);
     }
 });
 
+// PUT - Edit student
 async function editStudent(id, oldName) {
     const newName = prompt("Enter new student name:", oldName);
 
@@ -79,40 +91,57 @@ async function editStudent(id, oldName) {
         return;
     }
 
-    const response = await fetch("/api/students", {
-        method: "PUT",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: new URLSearchParams({
-            id,
-            name: newName.trim()
-        })
-    });
+    try {
+        const response = await fetch(`/api/students/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: newName.trim()
+            })
+        });
 
-    if (response.ok) {
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not update student");
+        }
+
         await loadStudents();
         alert("Student updated!");
-    } else {
-        alert("Could not update student");
+
+    } catch (error) {
+        console.error("PUT Error:", error);
+        alert(error.message);
     }
 }
 
+// DELETE - Delete student
 async function deleteStudent(id) {
     if (!confirm("Are you sure you want to delete this student?")) {
         return;
     }
 
-    const response = await fetch(`/api/students?id=${id}`, {
-        method: "DELETE"
-    });
+    try {
+        const response = await fetch(`/api/students/${id}`, {
+            method: "DELETE"
+        });
 
-    if (response.ok) {
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not delete student");
+        }
+
         await loadStudents();
         alert("Student deleted!");
-    } else {
-        alert("Could not delete student");
+
+    } catch (error) {
+        console.error("DELETE Error:", error);
+        alert(error.message);
     }
 }
 
+// Initial loading
 loadStudents();
