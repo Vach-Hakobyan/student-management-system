@@ -2,21 +2,17 @@
 const express = require("express");
 const router = express.Router();
 
-const studentModel = require("../models/studentModel");
+const StudentModel = require("../models/studentModel");
+const studentModel = new StudentModel();
 
 // GET Controller
 async function getStudents(req, res) {
     try {
         const students = await studentModel.getAllStudents();
-
         res.json(students);
-
     } catch (error) {
         console.error(error);
-
-        res.status(500).json({
-            error: "Failed to get students"
-        });
+        res.status(500).json({ error: "Failed to get students" });
     }
 }
 
@@ -26,27 +22,19 @@ async function getStudent(req, res) {
         const id = Number(req.params.id);
 
         if (!Number.isInteger(id)) {
-            return res.status(400).json({
-                error: "Invalid student ID"
-            });
+            return res.status(400).json({ error: "Invalid student ID" });
         }
 
         const student = await studentModel.getStudentById(id);
 
         if (!student) {
-            return res.status(404).json({
-                error: "Student not found"
-            });
+            return res.status(404).json({ error: "Student not found" });
         }
 
         res.json(student);
-
     } catch (error) {
         console.error(error);
-
-        res.status(500).json({
-            error: "Failed to get student"
-        });
+        res.status(500).json({ error: "Failed to get student" });
     }
 }
 
@@ -64,7 +52,6 @@ async function createStudent(req, res) {
         const student = await studentModel.addStudent(id, name.trim());
 
         res.status(201).json(student);
-
     } catch (error) {
         console.error(error);
 
@@ -74,9 +61,7 @@ async function createStudent(req, res) {
             });
         }
 
-        res.status(500).json({
-            error: "Failed to create student"
-        });
+        res.status(500).json({ error: "Failed to create student" });
     }
 }
 
@@ -95,19 +80,13 @@ async function editStudent(req, res) {
         const student = await studentModel.updateStudent(id, name.trim());
 
         if (!student) {
-            return res.status(404).json({
-                error: "Student not found"
-            });
+            return res.status(404).json({ error: "Student not found" });
         }
 
         res.json(student);
-
     } catch (error) {
         console.error(error);
-
-        res.status(500).json({
-            error: "Failed to update student"
-        });
+        res.status(500).json({ error: "Failed to update student" });
     }
 }
 
@@ -117,30 +96,22 @@ async function removeStudent(req, res) {
         const id = Number(req.params.id);
 
         if (!Number.isInteger(id)) {
-            return res.status(400).json({
-                error: "Invalid student ID"
-            });
+            return res.status(400).json({ error: "Invalid student ID" });
         }
 
         const student = await studentModel.deleteStudent(id);
 
         if (!student) {
-            return res.status(404).json({
-                error: "Student not found"
-            });
+            return res.status(404).json({ error: "Student not found" });
         }
 
         res.json({
             message: "Student deleted successfully",
             student
         });
-
     } catch (error) {
         console.error(error);
-
-        res.status(500).json({
-            error: "Failed to delete student"
-        });
+        res.status(500).json({ error: "Failed to delete student" });
     }
 }
 
